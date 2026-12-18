@@ -1,0 +1,279 @@
+Документів у tracks: 113999
+Індекси колекції tracks: ["_id_"]
+
+==============================================================================
+Завдання 3.1. find({track_genre: 'pop', danceability >= 0.7}).sort({popularity: -1})
+==============================================================================
+Документів у результаті: 354
+
+--- 3.1 ДО: без індексу ---
+winningPlan:          SORT <- COLLSCAN
+indexName:            -
+SORT у плані:         так (сортування в пам'яті)
+rejectedPlans:        0
+nReturned:            354
+totalKeysExamined:    0
+totalDocsExamined:    113999
+executionTimeMillis:  90  (медіана з 5 запусків: 90, 90, 92, 90, 90)
+executionStages:
+  SORT  nReturned=354  totalDataSizeSorted=197854  usedDisk=false
+    COLLSCAN  nReturned=354  docsExamined=113999
+
+--- 3.1 Варіант A: {track_genre, danceability, popularity} (E-R-S) ---
+winningPlan:          FETCH <- SORT <- IXSCAN
+indexName:            track_genre_1_audio_features.danceability_1_popularity_-1
+keyPattern:           {"track_genre":1,"audio_features.danceability":1,"popularity":-1}
+indexBounds:          {"track_genre":["[\"pop\", \"pop\"]"],"audio_features.danceability":["[0.7, inf.0]"],"popularity":["[MaxKey, MinKey]"]}
+isMultiKey:           false
+SORT у плані:         так (сортування в пам'яті)
+rejectedPlans:        0
+nReturned:            354
+totalKeysExamined:    354
+totalDocsExamined:    354
+executionTimeMillis:  1  (медіана з 5 запусків: 2, 1, 1, 1, 1)
+executionStages:
+  FETCH  nReturned=354  docsExamined=354
+    SORT  nReturned=354  totalDataSizeSorted=27966  usedDisk=false
+      IXSCAN  nReturned=354  keysExamined=354
+
+--- 3.1 Варіант A + limit(10) ---
+winningPlan:          FETCH <- SORT <- IXSCAN
+indexName:            track_genre_1_audio_features.danceability_1_popularity_-1
+keyPattern:           {"track_genre":1,"audio_features.danceability":1,"popularity":-1}
+indexBounds:          {"track_genre":["[\"pop\", \"pop\"]"],"audio_features.danceability":["[0.7, inf.0]"],"popularity":["[MaxKey, MinKey]"]}
+isMultiKey:           false
+SORT у плані:         так (сортування в пам'яті)
+rejectedPlans:        0
+nReturned:            10
+totalKeysExamined:    354
+totalDocsExamined:    10
+executionTimeMillis:  0  (медіана з 5 запусків: 0, 0, 0, 0, 0)
+executionStages:
+  FETCH  nReturned=10  docsExamined=10
+    SORT  nReturned=10  totalDataSizeSorted=790  usedDisk=false
+      IXSCAN  nReturned=354  keysExamined=354
+
+--- 3.1 ПІСЛЯ: {track_genre, popularity, danceability} (E-S-R) ---
+winningPlan:          FETCH <- IXSCAN
+indexName:            track_genre_1_popularity_-1_audio_features.danceability_1
+keyPattern:           {"track_genre":1,"popularity":-1,"audio_features.danceability":1}
+indexBounds:          {"track_genre":["[\"pop\", \"pop\"]"],"popularity":["[MaxKey, MinKey]"],"audio_features.danceability":["[0.7, inf.0]"]}
+isMultiKey:           false
+SORT у плані:         ні
+rejectedPlans:        0
+nReturned:            354
+totalKeysExamined:    412
+totalDocsExamined:    354
+executionTimeMillis:  1  (медіана з 5 запусків: 2, 1, 1, 1, 1)
+executionStages:
+  FETCH  nReturned=354  docsExamined=354
+    IXSCAN  nReturned=354  keysExamined=412
+
+--- 3.1 ПІСЛЯ + limit(10) ---
+winningPlan:          LIMIT <- FETCH <- IXSCAN
+indexName:            track_genre_1_popularity_-1_audio_features.danceability_1
+keyPattern:           {"track_genre":1,"popularity":-1,"audio_features.danceability":1}
+indexBounds:          {"track_genre":["[\"pop\", \"pop\"]"],"popularity":["[MaxKey, MinKey]"],"audio_features.danceability":["[0.7, inf.0]"]}
+isMultiKey:           false
+SORT у плані:         ні
+rejectedPlans:        0
+nReturned:            10
+totalKeysExamined:    20
+totalDocsExamined:    10
+executionTimeMillis:  0  (медіана з 5 запусків: 0, 0, 0, 0, 0)
+executionStages:
+  LIMIT  nReturned=10
+    FETCH  nReturned=10  docsExamined=10
+      IXSCAN  nReturned=10  keysExamined=20
+Індекси колекції tracks: ["_id_","track_genre_1_popularity_-1_audio_features.danceability_1"]
+
+==============================================================================
+Завдання 3.2. Індекс за instrumentalness, speechiness, explicit
+==============================================================================
+Селективність умов (документів із 113999):
+  explicit: false                            104252
+  instrumentalness > 0.5                     18850
+  speechiness < 0.1                          90814
+  explicit: false AND instrumentalness > 0.5 18382
+  explicit: false AND speechiness < 0.1      86342
+Документів у результаті: 9324
+
+--- 3.2 ДО: без індексу на ці поля ---
+winningPlan:          COLLSCAN
+indexName:            -
+SORT у плані:         ні
+rejectedPlans:        0
+nReturned:            9324
+totalKeysExamined:    0
+totalDocsExamined:    113999
+executionTimeMillis:  126  (медіана з 5 запусків: 129, 126, 126, 127, 126)
+executionStages:
+  COLLSCAN  nReturned=9324  docsExamined=113999
+
+--- 3.2 Варіант A: {instrumentalness, speechiness, explicit} ---
+winningPlan:          FETCH <- IXSCAN
+indexName:            audio_features.instrumentalness_1_audio_features.speechiness_1_explicit_1
+keyPattern:           {"audio_features.instrumentalness":1,"audio_features.speechiness":1,"explicit":1}
+indexBounds:          {"audio_features.instrumentalness":["(0.5, inf.0]"],"audio_features.speechiness":["[-inf.0, 0.1)"],"explicit":["[false, false]"]}
+isMultiKey:           false
+SORT у плані:         ні
+rejectedPlans:        0
+nReturned:            9324
+totalKeysExamined:    16844
+totalDocsExamined:    16141
+executionTimeMillis:  48  (медіана з 5 запусків: 49, 46, 48, 46, 48)
+executionStages:
+  FETCH  nReturned=9324  docsExamined=16141
+    IXSCAN  nReturned=16141  keysExamined=16844
+
+--- 3.2 Варіант B: {explicit, speechiness, instrumentalness} ---
+winningPlan:          FETCH <- IXSCAN
+indexName:            explicit_1_audio_features.speechiness_1_audio_features.instrumentalness_1
+keyPattern:           {"explicit":1,"audio_features.speechiness":1,"audio_features.instrumentalness":1}
+indexBounds:          {"explicit":["[false, false]"],"audio_features.speechiness":["[-inf.0, 0.1)"],"audio_features.instrumentalness":["(0.5, inf.0]"]}
+isMultiKey:           false
+SORT у плані:         ні
+rejectedPlans:        0
+nReturned:            9324
+totalKeysExamined:    16921
+totalDocsExamined:    16141
+executionTimeMillis:  48  (медіана з 5 запусків: 55, 48, 48, 48, 47)
+executionStages:
+  FETCH  nReturned=9324  docsExamined=16141
+    IXSCAN  nReturned=16141  keysExamined=16921
+
+--- 3.2 Варіант C: {explicit, instrumentalness, speechiness, loudness} ---
+winningPlan:          FETCH <- IXSCAN
+indexName:            explicit_1_audio_features.instrumentalness_1_audio_features.speechiness_1_audio_features.loudness_1
+keyPattern:           {"explicit":1,"audio_features.instrumentalness":1,"audio_features.speechiness":1,"audio_features.loudness":1}
+indexBounds:          {"explicit":["[false, false]"],"audio_features.instrumentalness":["(0.5, inf.0]"],"audio_features.speechiness":["[-inf.0, 0.1)"],"audio_features.loudness":["[-inf.0, -10)"]}
+isMultiKey:           false
+SORT у плані:         ні
+rejectedPlans:        0
+nReturned:            9324
+totalKeysExamined:    15417
+totalDocsExamined:    9324
+executionTimeMillis:  35  (медіана з 5 запусків: 40, 35, 35, 36, 35)
+executionStages:
+  FETCH  nReturned=9324  docsExamined=9324
+    IXSCAN  nReturned=9324  keysExamined=15417
+
+--- 3.2 ПІСЛЯ: {explicit, instrumentalness, speechiness} ---
+winningPlan:          FETCH <- IXSCAN
+indexName:            explicit_1_audio_features.instrumentalness_1_audio_features.speechiness_1
+keyPattern:           {"explicit":1,"audio_features.instrumentalness":1,"audio_features.speechiness":1}
+indexBounds:          {"explicit":["[false, false]"],"audio_features.instrumentalness":["(0.5, inf.0]"],"audio_features.speechiness":["[-inf.0, 0.1)"]}
+isMultiKey:           false
+SORT у плані:         ні
+rejectedPlans:        0
+nReturned:            9324
+totalKeysExamined:    16602
+totalDocsExamined:    16141
+executionTimeMillis:  47  (медіана з 5 запусків: 50, 47, 46, 47, 48)
+executionStages:
+  FETCH  nReturned=9324  docsExamined=16141
+    IXSCAN  nReturned=16141  keysExamined=16602
+Індекси колекції tracks: ["_id_","track_genre_1_popularity_-1_audio_features.danceability_1","explicit_1_audio_features.instrumentalness_1_audio_features.speechiness_1"]
+
+==============================================================================
+Завдання 3.3. find({track_genre: 'pop', popularity: {$gte: 70}})
+==============================================================================
+Документів у результаті: 317
+
+--- 3.3 а) без проєкції (як в умові) ---
+winningPlan:          FETCH <- IXSCAN
+indexName:            track_genre_1_popularity_-1_audio_features.danceability_1
+keyPattern:           {"track_genre":1,"popularity":-1,"audio_features.danceability":1}
+indexBounds:          {"track_genre":["[\"pop\", \"pop\"]"],"popularity":["[inf.0, 70]"],"audio_features.danceability":["[MinKey, MaxKey]"]}
+isMultiKey:           false
+SORT у плані:         ні
+rejectedPlans:        0
+nReturned:            317
+totalKeysExamined:    317
+totalDocsExamined:    317
+executionTimeMillis:  0  (медіана з 5 запусків: 0, 0, 0, 0, 0)
+executionStages:
+  FETCH  nReturned=317  docsExamined=317
+    IXSCAN  nReturned=317  keysExamined=317
+
+--- 3.3 б) проєкція { _id: 0, track_genre: 1, popularity: 1 } ---
+winningPlan:          PROJECTION_COVERED <- IXSCAN
+indexName:            track_genre_1_popularity_-1_audio_features.danceability_1
+keyPattern:           {"track_genre":1,"popularity":-1,"audio_features.danceability":1}
+indexBounds:          {"track_genre":["[\"pop\", \"pop\"]"],"popularity":["[inf.0, 70]"],"audio_features.danceability":["[MinKey, MaxKey]"]}
+isMultiKey:           false
+SORT у плані:         ні
+rejectedPlans:        0
+nReturned:            317
+totalKeysExamined:    317
+totalDocsExamined:    0
+executionTimeMillis:  0  (медіана з 5 запусків: 0, 0, 0, 0, 0)
+executionStages:
+  PROJECTION_COVERED  nReturned=317
+    IXSCAN  nReturned=317  keysExamined=317
+
+--- 3.3 в) проєкція { track_genre: 1, popularity: 1 } (з _id) ---
+winningPlan:          PROJECTION_SIMPLE <- FETCH <- IXSCAN
+indexName:            track_genre_1_popularity_-1_audio_features.danceability_1
+keyPattern:           {"track_genre":1,"popularity":-1,"audio_features.danceability":1}
+indexBounds:          {"track_genre":["[\"pop\", \"pop\"]"],"popularity":["[inf.0, 70]"],"audio_features.danceability":["[MinKey, MaxKey]"]}
+isMultiKey:           false
+SORT у плані:         ні
+rejectedPlans:        0
+nReturned:            317
+totalKeysExamined:    317
+totalDocsExamined:    317
+executionTimeMillis:  0  (медіана з 5 запусків: 0, 0, 0, 0, 1)
+executionStages:
+  PROJECTION_SIMPLE  nReturned=317
+    FETCH  nReturned=317  docsExamined=317
+      IXSCAN  nReturned=317  keysExamined=317
+
+--- 3.3 г) проєкція { _id: 0, track_name: 1, popularity: 1 } ---
+winningPlan:          PROJECTION_SIMPLE <- FETCH <- IXSCAN
+indexName:            track_genre_1_popularity_-1_audio_features.danceability_1
+keyPattern:           {"track_genre":1,"popularity":-1,"audio_features.danceability":1}
+indexBounds:          {"track_genre":["[\"pop\", \"pop\"]"],"popularity":["[inf.0, 70]"],"audio_features.danceability":["[MinKey, MaxKey]"]}
+isMultiKey:           false
+SORT у плані:         ні
+rejectedPlans:        0
+nReturned:            317
+totalKeysExamined:    317
+totalDocsExamined:    317
+executionTimeMillis:  0  (медіана з 5 запусків: 0, 0, 0, 0, 0)
+executionStages:
+  PROJECTION_SIMPLE  nReturned=317
+    FETCH  nReturned=317  docsExamined=317
+      IXSCAN  nReturned=317  keysExamined=317
+
+--- 3.3 ґ) проєкція { _id: 0, popularity: 1, 'audio_features.danceability': 1 } ---
+winningPlan:          PROJECTION_DEFAULT <- IXSCAN
+indexName:            track_genre_1_popularity_-1_audio_features.danceability_1
+keyPattern:           {"track_genre":1,"popularity":-1,"audio_features.danceability":1}
+indexBounds:          {"track_genre":["[\"pop\", \"pop\"]"],"popularity":["[inf.0, 70]"],"audio_features.danceability":["[MinKey, MaxKey]"]}
+isMultiKey:           false
+SORT у плані:         ні
+rejectedPlans:        0
+nReturned:            317
+totalKeysExamined:    317
+totalDocsExamined:    0
+executionTimeMillis:  0  (медіана з 5 запусків: 0, 0, 0, 0, 0)
+executionStages:
+  PROJECTION_DEFAULT  nReturned=317
+    IXSCAN  nReturned=317  keysExamined=317
+
+Приклад результату покривного запиту б):
+{
+  track_genre: 'pop',
+  popularity: 100
+}
+{
+  track_genre: 'pop',
+  popularity: 98
+}
+{
+  track_genre: 'pop',
+  popularity: 96
+}
+
+Індекси колекції tracks: ["_id_","track_genre_1_popularity_-1_audio_features.danceability_1","explicit_1_audio_features.instrumentalness_1_audio_features.speechiness_1"]

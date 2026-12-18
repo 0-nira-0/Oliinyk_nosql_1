@@ -1,0 +1,13 @@
+# секрети
+.env
+
+# віртуальне оточення Python
+.venv/
+__pycache__/
+
+# датасет із Kaggle (завантажується окремо, див. README)
+dataset.csv
+*.zip
+
+# системні файли
+.DS_Store

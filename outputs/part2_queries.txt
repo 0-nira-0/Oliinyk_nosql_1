@@ -1,0 +1,792 @@
+
+==============================================================================
+Завдання 1. Треки для вечірки
+==============================================================================
+Документів, що відповідають фільтру:     7311
+Унікальних треків (distinct track_id):   5328
+Унікальних треків (після $group):        5328
+Треків, що трапляються в кількох жанрах: 1128
+
+Перші 3 документи з find() (сирий вигляд):
+{
+  track_id: '0WtM2NBVQNNJLh6scP13H8',
+  track_name: 'Calm Down (with Selena Gomez)',
+  popularity: 92,
+  duration_ms: 239317,
+  track_genre: 'pop',
+  artists: [
+    'Rema',
+    'Selena Gomez'
+  ],
+  audio_features: {
+    danceability: 0.801,
+    energy: 0.806
+  }
+}
+{
+  track_id: '79HZAZNnOE97rb2hnI0XQr',
+  track_name: 'LOKERA',
+  popularity: 91,
+  duration_ms: 195294,
+  track_genre: 'latin',
+  artists: [
+    'Rauw Alejandro',
+    'Lyanno',
+    'Brray'
+  ],
+  audio_features: {
+    danceability: 0.834,
+    energy: 0.828
+  }
+}
+{
+  track_id: '79HZAZNnOE97rb2hnI0XQr',
+  track_name: 'LOKERA',
+  popularity: 91,
+  duration_ms: 195294,
+  track_genre: 'latino',
+  artists: [
+    'Rauw Alejandro',
+    'Lyanno',
+    'Brray'
+  ],
+  audio_features: {
+    danceability: 0.834,
+    energy: 0.828
+  }
+}
+
+Топ-10 унікальних треків за популярністю:
+track_name                     artists                    pop  dur_ms  dance  energy genres                        
+------------------------------ -------------------------- ---- ------- ------ ------ ------------------------------
+Calm Down (with Selena Gomez)  Rema, Selena Gomez         92   239317  0.801  0.806  pop                           
+LOKERA                         Rauw Alejandro, Lyanno, B… 91   195294  0.834  0.828  latin, latino                 
+Party                          Bad Bunny, Rauw Alejandro  90   227628  0.829  0.799  latino, reggae, reggaeton     
+About Damn Time                Lizzo                      89   191822  0.836  0.743  hip-hop                       
+LA INOCENTE                    Mora, Feid                 89   202173  0.757  0.789  latino                        
+One Kiss (with Dua Lipa)       Calvin Harris, Dua Lipa    89   214846  0.791  0.862  dance, electro, house, pop, p…
+Believer                       Imagine Dragons            88   204346  0.776  0.78   rock                          
+Bad Habits                     Ed Sheeran                 88   230746  0.807  0.893  pop                           
+La Llevo Al Cielo (Ft. Ñengo … Chris Jedi, Anuel AA, Che… 88   254920  0.795  0.845  latino, reggae, reggaeton     
+INDUSTRY BABY (feat. Jack Har… Lil Nas X, Jack Harlow     86   212000  0.736  0.704  hip-hop, pop                  
+
+Контроль меж у результаті:
+{
+  min_dance: 0.701,
+  min_energy: 0.701,
+  min_dur: 180000,
+  max_dur: 300000,
+  at_180000: 17,
+  at_300000: 2
+}
+
+==============================================================================
+Завдання 2. Виконавці, у яких усі треки популярні
+==============================================================================
+Виконавців, що відповідають умові: 170
+
+Топ-20 виконавців:
+#   artist                       track_count min_popularity avg_popularity
+--- ---------------------------- ----------- -------------- --------------
+1   Harry Styles                 3           89             92.0          
+2   Olivia Rodrigo               5           86             87.4          
+3   IVE                          3           79             84.0          
+4   Morgan Wallen                3           81             83.3          
+5   One Direction                5           80             83.0          
+6   Lil Nas X                    8           77             82.8          
+7   Måneskin                     5           76             82.6          
+8   TV Girl                      3           80             81.7          
+9   Luke Combs                   3           79             80.3          
+10  Mora                         6           69             80.3          
+11  Maroon 5                     3           70             79.7          
+12  Mitski                       6           75             78.3          
+13  Mark Ronson                  3           74             78.3          
+14  LE SSERAFIM                  4           75             78.0          
+15  Beach Bunny                  3           73             78.0          
+16  Shubh                        5           69             77.8          
+17  SZA                          4           65             77.8          
+18  Jhay Cortez                  3           75             77.7          
+19  Mother Mother                3           76             77.3          
+20  Tiago PZK                    4           72             77.0          
+
+Перший документ результату (як його повертає pipeline):
+{
+  artist: 'Harry Styles',
+  track_count: 3,
+  min_popularity: 89,
+  avg_popularity: 92
+}
+
+Треки виконавця Harry Styles (документи згруповано за track_id):
+  As It Was                  popularity=95  документів=1  жанри=pop
+  As It Was                  popularity=92  документів=1  жанри=pop
+  Watermelon Sugar           popularity=89  документів=1  жанри=pop
+
+Для порівняння: якщо рахувати документи, а не унікальні треки, виконавців було б 334
+Якщо вважати треком назву (без урахування регістру), виконавців було б 158; з поточного топ-20 випали б: Harry Styles
+
+==============================================================================
+Завдання 3. Нетипові треки
+==============================================================================
+Жанрів усього:                 114
+Жанрів із нетиповими треками:  112
+Жанри без нетипових треків:    drum-and-bass, happy
+Нетипових треків усього:       3493
+  drum-and-bass: avg_tempo=155.3, outlier_threshold=218.3, max tempo=184.018, документів із tempo < 100: 133, із tempo >= 160: 704
+  happy: avg_tempo=152.9, outlier_threshold=207.1, max tempo=205.029, документів із tempo < 100: 96, із tempo >= 160: 514
+Документів із tempo = 0 (темп не визначено): 157
+
+Приклад результату для жанру acoustic (повний документ):
+{
+  "avg_tempo": 119,
+  "genre": "acoustic",
+  "outlier_threshold": 178.5,
+  "outlier_tracks": [
+    {
+      "_id": {
+        "$oid": "6b251f05ff441900160156dc"
+      },
+      "track_name": "Fast Car",
+      "popularity": 61,
+      "artists": [
+        "Boyce Avenue",
+        "Kina Grannis"
+      ],
+      "audio_features": {
+        "tempo": 204.961
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff44190016015763"
+      },
+      "track_name": "Running Up That Hill (A Deal With God) - Acoustic",
+      "popularity": 51,
+      "artists": [
+        "Jonah Baker"
+      ],
+      "audio_features": {
+        "tempo": 203.816
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff4419001601578d"
+      },
+      "track_name": "Wanted Man",
+      "popularity": 59,
+      "artists": [
+        "Mat Kearney"
+      ],
+      "audio_features": {
+        "tempo": 203.651
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff44190016015929"
+      },
+      "track_name": "I Want It That Way - Acoustic Covers of Popular Songs",
+      "popularity": 51,
+      "artists": [
+        "Son&Dad",
+        "Filip Nordin"
+      ],
+      "audio_features": {
+        "tempo": 203.571
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff441900160158bc"
+      },
+      "track_name": "As Long as You Love Me",
+      "popularity": 54,
+      "artists": [
+        "Erato",
+        "Charlotte Almgren"
+      ],
+      "audio_features": {
+        "tempo": 202.996
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff441900160157eb"
+      },
+      "track_name": "Longest Night",
+      "popularity": 43,
+      "artists": [
+        "Howie Day"
+      ],
+      "audio_features": {
+        "tempo": 202.098
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff4419001601557c"
+      },
+      "track_name": "All I Want For Christmas Is A Real Good Tan",
+      "popularity": 0,
+      "artists": [
+        "Chord Overstreet"
+      ],
+      "audio_features": {
+        "tempo": 202.019
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff441900160158e0"
+      },
+      "track_name": "Sombody else - Acoustic",
+      "popularity": 42,
+      "artists": [
+        "Sara Farell"
+      ],
+      "audio_features": {
+        "tempo": 201.64
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff441900160156fb"
+      },
+      "track_name": "Wish List",
+      "popularity": 46,
+      "artists": [
+        "Canyon City"
+      ],
+      "audio_features": {
+        "tempo": 201.008
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff44190016015728"
+      },
+      "track_name": "Anyone",
+      "popularity": 53,
+      "artists": [
+        "Bailey Jehl"
+      ],
+      "audio_features": {
+        "tempo": 199.805
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff441900160157b3"
+      },
+      "track_name": "8 Track",
+      "popularity": 28,
+      "artists": [
+        "Get Dead"
+      ],
+      "audio_features": {
+        "tempo": 197.008
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff4419001601590e"
+      },
+      "track_name": "Dance, Motherfucker, Dance!",
+      "popularity": 27,
+      "artists": [
+        "Violent Femmes"
+      ],
+      "audio_features": {
+        "tempo": 193.395
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff44190016015832"
+      },
+      "track_name": "Pirates of the Caribbean Theme",
+      "popularity": 30,
+      "artists": [
+        "Eddie van der Meer"
+      ],
+      "audio_features": {
+        "tempo": 188.325
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff441900160155d9"
+      },
+      "track_name": "Believer (Remix)",
+      "popularity": 42,
+      "artists": [
+        "Ben Woodward"
+      ],
+      "audio_features": {
+        "tempo": 187.484
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff44190016015690"
+      },
+      "track_name": "Shallow - Acoustic",
+      "popularity": 52,
+      "artists": [
+        "Tyler Ward",
+        "Madysyn"
+      ],
+      "audio_features": {
+        "tempo": 187.057
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff441900160158da"
+      },
+      "track_name": "Clawfoot",
+      "popularity": 26,
+      "artists": [
+        "Pigeon Pit"
+      ],
+      "audio_features": {
+        "tempo": 185.147
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff441900160155b2"
+      },
+      "track_name": "Brave",
+      "popularity": 70,
+      "artists": [
+        "Sara Bareilles"
+      ],
+      "audio_features": {
+        "tempo": 185.063
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff4419001601590b"
+      },
+      "track_name": "Rivers",
+      "popularity": 26,
+      "artists": [
+        "Frank Turner"
+      ],
+      "audio_features": {
+        "tempo": 183.874
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff44190016015786"
+      },
+      "track_name": "Somebody That I Used To Know",
+      "popularity": 49,
+      "artists": [
+        "Lúc"
+      ],
+      "audio_features": {
+        "tempo": 183.571
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff4419001601571b"
+      },
+      "track_name": "The Legend of Olog-hai, Pt. 1",
+      "popularity": 31,
+      "artists": [
+        "The Bridge City Sinners"
+      ],
+      "audio_features": {
+        "tempo": 182.379
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff441900160156bd"
+      },
+      "track_name": "太陽さん",
+      "popularity": 55,
+      "artists": [
+        "Ichiko Aoba"
+      ],
+      "audio_features": {
+        "tempo": 181.988
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff4419001601583f"
+      },
+      "track_name": "V: Fair Trade Death March",
+      "popularity": 27,
+      "artists": [
+        "RENT STRIKE"
+      ],
+      "audio_features": {
+        "tempo": 181.81
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff4419001601555f"
+      },
+      "track_name": "Can't Help Falling In Love",
+      "popularity": 71,
+      "artists": [
+        "Kina Grannis"
+      ],
+      "audio_features": {
+        "tempo": 181.74
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff4419001601588b"
+      },
+      "track_name": "Supermarket Flowers",
+      "popularity": 45,
+      "artists": [
+        "Postcards & Polaroids",
+        "Sad Boy"
+      ],
+      "audio_features": {
+        "tempo": 180.191
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff4419001601579d"
+      },
+      "track_name": "Don't Know What I Want",
+      "popularity": 24,
+      "artists": [
+        "Gabrielle Aplin"
+      ],
+      "audio_features": {
+        "tempo": 180.075
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff44190016015936"
+      },
+      "track_name": "Make It Easy On Yourself",
+      "popularity": 25,
+      "artists": [
+        "Gail Blanco"
+      ],
+      "audio_features": {
+        "tempo": 180.048
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff441900160158fa"
+      },
+      "track_name": "Untainted Innocence",
+      "popularity": 26,
+      "artists": [
+        "Steve Pulvers"
+      ],
+      "audio_features": {
+        "tempo": 179.941
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff44190016015681"
+      },
+      "track_name": "30,000 Feet",
+      "popularity": 57,
+      "artists": [
+        "Ben Rector"
+      ],
+      "audio_features": {
+        "tempo": 179.921
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff44190016015781"
+      },
+      "track_name": "Nickel Plated",
+      "popularity": 29,
+      "artists": [
+        "Get Dead"
+      ],
+      "audio_features": {
+        "tempo": 179.92
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff441900160158b3"
+      },
+      "track_name": "Teenage Dream",
+      "popularity": 48,
+      "artists": [
+        "Sara Farell"
+      ],
+      "audio_features": {
+        "tempo": 179.911
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff44190016015894"
+      },
+      "track_name": "Paperweight by Joshua Radin and Schuyler Fisk",
+      "popularity": 49,
+      "artists": [
+        "Joshua Radin"
+      ],
+      "audio_features": {
+        "tempo": 179.844
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff4419001601592e"
+      },
+      "track_name": "Cried Like A Baby",
+      "popularity": 25,
+      "artists": [
+        "Rory Block"
+      ],
+      "audio_features": {
+        "tempo": 179.76
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff44190016015860"
+      },
+      "track_name": "Suitcase",
+      "popularity": 46,
+      "artists": [
+        "JJ Heller"
+      ],
+      "audio_features": {
+        "tempo": 179.605
+      }
+    },
+    {
+      "_id": {
+        "$oid": "6b251f05ff4419001601574b"
+      },
+      "track_name": "Living My Best Life",
+      "popularity": 59,
+      "artists": [
+        "Ben Rector"
+      ],
+      "audio_features": {
+        "tempo": 178.828
+      }
+    }
+  ]
+}
+
+Зведення по всіх жанрах із нетиповими треками:
+genre              avg_tempo threshold outliers max_tempo fastest_track                 
+------------------ --------- --------- -------- --------- ------------------------------
+acoustic           119       178.5     34       204.961   Fast Car                      
+afrobeat           119.2     171.8     50       220.081   Makoti                        
+alt-rock           124.7     183.1     26       215.513   Laberintos                    
+alternative        122.2     183.3     33       205.528   It's The End Of The World As …
+ambient            111.2     175.3     34       213.848   Glassworks: Opening           
+anime              123.5     189.5     13       203.994   En Marcha Estoy (From "Tierra…
+black-metal        128.6     188.2     16       200.779   Death Camp                    
+bluegrass          126.6     179.7     41       205.864   Don’t Weep For Me             
+blues              116.6     178       34       243.372   Call The Doctor               
+brazil             122       177.8     25       206.641   Teorema                       
+breakbeat          133       183.3     11       219.693   Feel Like Jumpin - Krossbow R…
+british            118.8     177.9     29       206.377   Lady Jane - Mono              
+cantopop           124.3     181.5     24       207.724   曖昧                            
+chicago-house      123.9     145.7     20       216.558   Waves Against the Shore       
+children           123.4     183.2     37       210.025   Polly Put The Kettle On       
+chill              115.5     173.3     32       208.001   Trust Nobody                  
+classical          108       169.9     35       213.848   Glassworks: Opening           
+club               123.3     175.6     49       213.778   Dumb                          
+comedy             100.9     157.8     53       202.587   Fresh Prince of Cwmbran       
+country            124       187.5     22       203.989   Islands in the Stream         
+dance              120.4     171       53       213.928   Losing                        
+dancehall          112.9     171.4     81       219.571   Se Ve Sola                    
+death-metal        123.8     181.5     36       201.018   Isaiah (The Willing)          
+deep-house         120.9     144.8     20       210.095   Stir Me Up                    
+detroit-techno     126.6     147.1     28       201.945   Sabotage                      
+disco              122       160.4     31       207.266   Could It Be I'm Falling in Lo…
+disney             112       176.1     34       220.525   Hip Hip Pooh Rah              
+dub                129.5     189       5        200.05    Millennia                     
+dubstep            133.7     189.7     5        205.903   I See You                     
+edm                122.1     166.7     58       213.928   Losing                        
+electro            120.9     175.8     62       203.968   Let Me Love You - R3hab Remix 
+electronic         122.9     171.7     41       203.968   Let Me Love You - R3hab Remix 
+emo                127       189.2     14       208.951   Mama                          
+folk               118.5     174.8     38       200.092   Me Without You                
+forro              140.4     197.9     1        199.36    Cancela Esse Cara             
+french             117.8     168       45       215.149   Dernier Combat                
+funk               117.8     171.7     51       207.266   Could It Be I'm Falling in Lo…
+garage             127       184.6     24       211.945   Diet, Crime & Delinquency     
+german             117.5     175.4     32       200.069   Verdammt, ich lieb dich - Ver…
+gospel             125.7     177.6     17       206.184   Deus É Fiel - Ao Vivo         
+goth               124.3     179.5     28       200.49    Oh Please Be A Cocky Cool Kid 
+grindcore          119.3     173       48       210.962   Degloved                      
+groove             123.7     166       45       203.552   O Céu É o Limite              
+grunge             129.3     190.4     23       206.071   Hold That Thought             
+guitar             112       171       40       205.935   Edelweiss (Instrumental)      
+hard-rock          125.4     182.5     26       203.79    The Four Horsemen - Remastered
+hardcore           125.3     192       27       206.247   93 'Til Infinity              
+hardstyle          146.9     191.6     6        200.07    Nothing Like The Oldschool    
+heavy-metal        126.6     181.6     32       202.085   Vieraan sanomaa               
+hip-hop            116.6     175.2     39       214.016   Paagal                        
+honky-tonk         116.6     175.3     34       208.426   If You've Got the Money I've …
+house              121.1     159       40       213.928   Losing                        
+idm                123.3     185.6     25       218.879   My First Robot                
+indian             116.1     172.5     35       200.01    Raanjhanaa - Lofi Flip        
+indie              119       180       27       207.97    Bubble Gum                    
+indie-pop          120.2     180.5     27       207.97    Bubble Gum                    
+industrial         126.8     179.5     44       202.036   Weit weg                      
+iranian            114.6     185       28       219.971   When There Was Nothing        
+j-dance            114.9     175.3     62       212.276   The Room                      
+j-idol             136.1     192.6     17       205.967   アーモンドクロワッサン計画/Team BII        
+j-pop              124.7     188.1     27       207.906   おもかげ (produced by Vaundy)     
+j-rock             128.5     192.2     22       206.101   あの日のように - Remastered 2022     
+jazz               112.7     175.9     53       206.247   93 'Til Infinity              
+k-pop              119.2     174       30       200.263   O.O                           
+kids               121.8     174.5     36       203.648   Cornbread & Greens (feat. Big…
+latin              119.8     185.3     16       214.024   Permitame                     
+latino             119.4     185.6     18       214.024   Permitame                     
+malay              119.3     177.4     28       203.151   Does She                      
+mandopop           123.5     181.9     21       210.534   夢一場                           
+metal              127.9     187.8     27       202.777   A Tout Le Monde - Remastered …
+metalcore          130.6     192.5     22       201.018   Isaiah (The Willing)          
+minimal-techno     124.8     143.8     20       217.282   One Man Show                  
+mpb                120.2     179.6     34       206.641   Teorema                       
+new-age            107.9     170.2     45       210.789   Move the Clouds               
+opera              105.6     167.5     65       201.832   A Place In The Choir          
+pagode             126.9     187.5     7        203.994   Olhos de Luar - Ao Vivo       
+party              131.3     163.9     31       203.648   Cornbread & Greens (feat. Big…
+piano              118.1     188.4     38       211.567   Goodwill                      
+pop                120.9     183.1     21       203.983   Mere Baad Kisko Sataoge (Lo-F…
+pop-film           117.3     173.9     41       207.348   Kisi Ki Muskurahaton Pe       
+power-pop          134.6     194.1     26       206.361   I Hear You Knocking           
+progressive-house  125.1     148.9     27       185.809   One Way Up                    
+psych-rock         121.5     177       34       206.542   Nobody Home                   
+punk               133.6     196.3     22       215.513   Laberintos                    
+punk-rock          132.2     194.1     22       215.513   Laberintos                    
+r-n-b              124       180.9     19       206.641   Teorema                       
+reggae             119.9     186.5     15       214.024   Permitame                     
+reggaeton          118.9     187.4     17       214.024   Permitame                     
+rock               126.3     188.6     36       207.478   Christmas Without You         
+rock-n-roll        120.4     180.6     42       208.578   Como un Duende                
+rockabilly         123.7     190.8     30       209.143   B・E・L・I・E・V・E                 
+romance            109.8     168.6     52       203.375   A sneg idjot                  
+sad                119.1     180.1     17       220.039   Goodbye to a world            
+salsa              119.8     186.7     25       204.759   Fiesta En Corraleja           
+samba              118.1     176.2     17       204.767   O Pato                        
+sertanejo          127.1     188.4     15       208.701   Eu Te Achei - Ao Vivo         
+show-tunes         114.4     176.2     29       217.228   The Squip Enters              
+singer-songwriter  119.7     181.6     28       205.458   This Christmas Day            
+ska                128.3     188.9     25       203.036   Canción de Amor de Romeo y Ju…
+sleep              84.6      173.9     22       214.864   Stress Relief Music 6         
+songwriter         119.7     181.6     28       205.458   This Christmas Day            
+soul               114.6     171.4     57       207.266   Could It Be I'm Falling in Lo…
+spanish            122.8     183.2     22       204.051   665 - El vecino del diablo    
+study              111.8     183       12       208.06    marcella daydreaming          
+swedish            121.1     175.1     35       216.334   Love Me Land                  
+synth-pop          122.9     168.1     51       210.175   Nietykalni                    
+tango              114.6     160.9     49       206.356   Corazón Maldito               
+techno             128.3     159.7     55       201.643   ハートをRock                      
+trance             133.3     163.3     35       196.118   The Final Episode (Let's Chan…
+trip-hop           118.8     179.7     38       222.605   Undenied                      
+turkish            120.4     179.7     31       209.557   Wind Brought                  
+world-music        121.4     182.3     11       207.881   This Year for Christmas       
+
+==============================================================================
+Завдання 4. Треки для фонової роботи
+==============================================================================
+Документів, що відповідають фільтру:     9324
+Унікальних треків (distinct track_id):   8311
+Унікальних треків (після $group):        8311
+Треків, що трапляються в кількох жанрах: 793
+Explicit-треків серед документів з тими самими аудіоумовами: 57
+
+Перші 3 документи з find() (сирий вигляд):
+{
+  track_id: '3ZCTVFBt2Brf31RLEnCkWJ',
+  track_name: 'everything i wanted',
+  popularity: 86,
+  explicit: false,
+  track_genre: 'electro',
+  artists: [
+    'Billie Eilish'
+  ],
+  audio_features: {
+    loudness: -14.454,
+    speechiness: 0.0994,
+    instrumentalness: 0.657
+  }
+}
+{
+  track_id: '2bRKxuH1o7pTmb1y4GfdEc',
+  track_name: 'Clean White Noise - Loopable with no fade',
+  popularity: 85,
+  explicit: false,
+  track_genre: 'sleep',
+  artists: [
+    'White Noise Baby Sleep',
+    'White Noise for Babies'
+  ],
+  audio_features: {
+    loudness: -28.46,
+    speechiness: 0,
+    instrumentalness: 1
+  }
+}
+{
+  track_id: '01TyFEZu6mHbffsVfxgrFn',
+  track_name: 'Show Me How',
+  popularity: 79,
+  explicit: false,
+  track_genre: 'indie',
+  artists: [
+    'Men I Trust'
+  ],
+  audio_features: {
+    loudness: -11.997,
+    speechiness: 0.0415,
+    instrumentalness: 0.534
+  }
+}
+
+Топ-10 унікальних треків за популярністю:
+track_name                     artists                  pop  loud    speech instr  genres                      
+------------------------------ ------------------------ ---- ------- ------ ------ ----------------------------
+everything i wanted            Billie Eilish            86   -14.454 0.0994 0.657  electro                     
+Clean White Noise - Loopable … White Noise Baby Sleep,… 85   -28.46  0      1      sleep                       
+Show Me How                    Men I Trust              79   -11.997 0.0415 0.534  indie, indie-pop            
+Experience                     Ludovico Einaudi, Danie… 79   -10.634 0.0376 0.961  ambient, classical          
+K.                             Cigarettes After Sex     78   -10.261 0.0265 0.846  ambient, indie, indie-pop   
+i was all over her             salvia palth             77   -12.835 0.0292 0.853  emo, indie-pop              
+Cry                            Cigarettes After Sex     76   -10.449 0.0278 0.678  ambient, indie, indie-pop   
+Losing Interest                itssvd, Shiloh Dynasty   76   -13.295 0.0898 0.87   chill, sad                  
+Blondie                        Current Joys             76   -12.561 0.0396 0.899  indie-pop                   
+Dumb                           Nirvana                  75   -13.58  0.0281 0.653  alt-rock, alternative       
+
+Розподіл документів за жанрами (топ-10):
+  new-age           753
+  sleep             697
+  ambient           688
+  classical         648
+  piano             555
+  idm               494
+  guitar            475
+  detroit-techno    418
+  iranian           398
+  disney            393

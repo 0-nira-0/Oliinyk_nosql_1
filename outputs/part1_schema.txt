@@ -1,0 +1,133 @@
+
+==============================================================================
+1. Колекції після завантаження та трансформації
+==============================================================================
+tracks_raw: 113999
+tracks:     113999
+Поля tracks_raw: _id, Unnamed: 0, track_id, artists, album_name, track_name, popularity, duration_ms, explicit, danceability, energy, key, loudness, mode, speechiness, acousticness, instrumentalness, liveness, valence, tempo, time_signature, track_genre
+Поля tracks:     _id, track_id, album_name, track_name, popularity, duration_ms, explicit, track_genre, artists, audio_features, duration_sec, popularity_tier
+Поля audio_features: danceability, energy, loudness, speechiness, acousticness, instrumentalness, liveness, valence, tempo, key, mode, time_signature
+
+==============================================================================
+2. Типи полів у tracks ($type по всій колекції)
+==============================================================================
+  track_id                        string:113999
+  track_name                      string:113999
+  album_name                      string:113999
+  popularity                      int:113999
+  duration_ms                     int:113999
+  explicit                        bool:113999
+  track_genre                     string:113999
+  artists                         array:113999
+  duration_sec                    double:113999
+  popularity_tier                 string:113999
+  audio_features                  object:113999
+  audio_features.danceability     double:113999
+  audio_features.energy           double:113999
+  audio_features.loudness         double:113999
+  audio_features.speechiness      double:113999
+  audio_features.acousticness     double:113999
+  audio_features.instrumentalness double:113999
+  audio_features.liveness         double:113999
+  audio_features.valence          double:113999
+  audio_features.tempo            double:113999
+  audio_features.key              int:113999
+  audio_features.mode             int:113999
+  audio_features.time_signature   int:113999
+
+Розподіл popularity_tier:
+  high     docs=5472  popularity 70–100
+  medium   docs=43115  popularity 40–69
+  low      docs=65412  popularity 0–39
+
+==============================================================================
+3. Дублікати треків між жанрами
+==============================================================================
+{
+  unique_tracks: 89740,
+  in_several_genres: 16299,
+  same_genre_repeats: 450,
+  max_docs_per_track: 9
+}
+
+==============================================================================
+4. audio_features як вкладений об'єкт
+==============================================================================
+Проєкція { track_name: 1, audio_features: 1 }:
+{
+  track_name: 'Believer',
+  audio_features: {
+    danceability: 0.776,
+    energy: 0.78,
+    loudness: -4.374,
+    speechiness: 0.128,
+    acousticness: 0.0622,
+    instrumentalness: 0,
+    liveness: 0.081,
+    valence: 0.666,
+    tempo: 124.949,
+    key: 10,
+    mode: 0,
+    time_signature: 4
+  }
+}
+
+Середні значення всіх audio_features за popularity_tier (через $objectToArray):
+{
+  tier: 'high',
+  features: {
+    acousticness: 0.221,
+    danceability: 0.616,
+    energy: 0.671,
+    instrumentalness: 0.037,
+    valence: 0.504
+  }
+}
+{
+  tier: 'low',
+  features: {
+    acousticness: 0.317,
+    danceability: 0.557,
+    energy: 0.649,
+    instrumentalness: 0.18,
+    valence: 0.486
+  }
+}
+{
+  tier: 'medium',
+  features: {
+    acousticness: 0.324,
+    danceability: 0.575,
+    energy: 0.626,
+    instrumentalness: 0.135,
+    valence: 0.452
+  }
+}
+
+Пошук за частиною вкладеного документа { audio_features: { danceability: 0.776 } }: 0
+Пошук через dot notation { 'audio_features.danceability': 0.776 }: 182
+
+==============================================================================
+5. artists як масив
+==============================================================================
+Документів зі спільними треками (2+ виконавці): 30075
+Максимум виконавців в одному треку: 38
+
+'Drake': regex по рядку в tracks_raw = 66, { artists: 'Drake' } у tracks = 50
+  зайві збіги regex: Nick Drake | SLANDER;Ashley Drake
+
+'Queen': regex по рядку в tracks_raw = 50, { artists: 'Queen' } у tracks = 9
+  зайві збіги regex: Baby Queen | Blackstreet;Dr. Dre;Queen Pen | Culture Queen | Deekline;Manudigital;Queen Omega | KAROL G;Wisin & Yandel;Nicky Jam;Ivy Queen;Zion;Alberto Stylee | Kranium;Queen Naija | Mungo's Hi Fi;Warrior Queen | Nounours;Queen D | Pantha Du Prince;Queens | Pillow Queens | Queen Ifrica | Queen Latifah | Queen Latifah;Faith Evans | Queen Latifah;Monie Love | Queen Wei | Queens of the Stone Age | Queensrÿche | Queensway | Red Queen | Sigma;Queen Millz | Trinix;Queen D
+
+Спільні треки Calvin Harris і Dua Lipa ($all):
+  документів: 17, унікальних track_id: 7
+  One Kiss
+  One Kiss (with Dua Lipa)
+  One Kiss (with Dua Lipa) - Oliver Heldens Remix
+  One Kiss (with Dua Lipa) - R3HAB Remix
+  One Kiss (with Dua Lipa) - Valentino Khan Remix
+  Potion (with Dua Lipa & Young Thug)
+
+explain з тимчасовим індексом { artists: 1 }:
+  { artists: 'Drake' }:            FETCH <- IXSCAN  isMultiKey=true  indexBounds=["[\"Drake\", \"Drake\"]"]  nReturned=50  totalKeysExamined=50  totalDocsExamined=50
+  { artists: { $regex: 'Drake' } }: FETCH <- IXSCAN  isMultiKey=true  indexBounds=["[\"\", {})","[/Drake/, /Drake/]"]  nReturned=66  totalKeysExamined=158292  totalDocsExamined=113999
